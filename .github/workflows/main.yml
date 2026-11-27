@@ -74,10 +74,10 @@ jobs:
         if ((Get-FileHash nsis-3.06.1-setup.exe -Algorithm sha256).Hash -ne "f60488a676308079bfdf6845dc7114cfd4bbff47b66be4db827b89bb8d7fdc52") { Write-Error 'SHA256 mismatch' }
         Start-Process -FilePath "nsis-3.06.1-setup.exe" -ArgumentList "/S", "/D=C:\Program Files (x86)\NSIS" -NoNewWindow -Wait
 
-    - name: Install Visual C++ 2012 Redistributable
+    - name: Install Visual C++ 2010 and 2012 Redistributables
       run: |
-        choco install vcredist2012 -y --no-progress
-        if (-not (Test-Path "$env:SystemRoot\System32\msvcr110.dll")) { Write-Error 'msvcr110.dll still missing'; exit 1 }
+        choco install vcredist2010 vcredist2012 -y --no-progress
+        foreach ($d in 'msvcr100.dll', 'msvcr110.dll', 'msvcp110.dll') { if (-not (Test-Path "$env:SystemRoot\System32\$d")) { Write-Error "$d still missing"; exit 1 } }
 
     - name: Build
       run: |
